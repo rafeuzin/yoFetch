@@ -1,11 +1,39 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "prints.h"
+#include "title.h"
 #include <sys/utsname.h>
 
-int main(int argc, char **argv){                        //1                  |                   2                                                  |                                     3                              |                                             4                 |                                      5                            |                                      6
-    printf("\033[1m  _      _____ _   _ _    ___   __  __  __ _____ _   _ _______ \n | |    |_   _| \\ | | |  | \\ \\ / / |  \\/  |_   _| \\ | |__   __|\n | |      | | |  \\| | |  | |\\ V /  | \\  / | | | |  \\| |  | |   \n | |      | | | . ` | |  | | > <   | |\\/| | | | | . ` |  | |   \n | |____ _| |_| |\\  | |__| |/ . \\  | |  | |_| |_| |\\  |  | |   \n |______|_____|_| \\_|\\____//_/ \\_\\ |_|  |_|_____|_| \\_|  |_|   \n\n");
+int main(int argc, char **argv){
+FILE *file;
+char read_line[256];
+char name[256];
 
+file = fopen("/etc/os-release", "r");
+if (!file){
+    printf("ERROR: Could not open /etc/os-release\n");
+    return 1;
+}
+while(fgets(read_line, sizeof(read_line), file)){
+    if (strstr(read_line, "NAME=\"")){
+        extract_Name(name, read_line);
+        break;
+    }
+}
+fclose(file);
+
+if (strlen(name) > 0){
+    for (int l = 0; l < 6; l++){
+        for (int i = 0; i < strlen(name); i++){
+            print_Title(name[i], l);
+        }
+        printf("\n");
+    }
+}else{
+    printf("ERROR: Could not extract distro name\n");
+    return 1;
+}
     printf("\033[1m --------------------------------------------------------------- \n\n\033[0m");
 
     printf("\033[1m -USER:  \033[0m  %s\n", getenv("USER"));
@@ -19,6 +47,7 @@ int main(int argc, char **argv){                        //1                  |  
     print_disk();
     print_shell();
     print_wm_prot();
+
     printf("\033[1m --------------------------------------------------------------- \n\n\033[0m");
 
     return 0;
